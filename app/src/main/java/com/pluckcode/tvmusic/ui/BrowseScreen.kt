@@ -43,7 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import com.pluckcode.tvmusic.browse.Entry
 import com.pluckcode.tvmusic.browse.cachedTracks
@@ -52,6 +51,7 @@ import com.pluckcode.tvmusic.data.PlayHistory
 import com.pluckcode.tvmusic.data.Source
 import com.pluckcode.tvmusic.data.TrackCache
 import com.pluckcode.tvmusic.net.describe
+import com.pluckcode.tvmusic.playback.trackItem
 import kotlin.coroutines.cancellation.CancellationException
 
 private data class Crumb(val path: String, val name: String, var returnIndex: Int = 0)
@@ -180,21 +180,5 @@ fun BrowseScreen(source: Source, player: Player?, onPlaying: () -> Unit) {
 
 private const val HEADER_ITEMS = 1
 
-fun Entry.toMediaItem(folder: String): MediaItem {
-    val uri = playUri!!
-    return MediaItem.Builder()
-        .setMediaId(uri.toString())
-        .setUri(uri)
-        .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
-        .setMediaMetadata(
-            MediaMetadata.Builder()
-                // displayTitle is only a fallback; ID3/Vorbis tags fill in title/artist/album once loaded.
-                .setDisplayTitle(name.substringBeforeLast('.'))
-                .setSubtitle(folder)
-                .setIsPlayable(true)
-                .setIsBrowsable(false)
-                .build()
-        )
-        .build()
-}
+fun Entry.toMediaItem(folder: String): MediaItem = trackItem(playUri!!, name.substringBeforeLast('.'), folder)
 

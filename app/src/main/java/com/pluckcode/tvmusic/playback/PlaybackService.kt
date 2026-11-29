@@ -58,6 +58,7 @@ class PlaybackService : MediaSessionService() {
             }
         })
 
+        PlaybackState.attach(this, player)
         prefetcher = Prefetcher(this, player)
 
         session = MediaSession.Builder(this, player)

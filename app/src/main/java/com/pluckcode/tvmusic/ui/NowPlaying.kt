@@ -230,7 +230,7 @@ fun NowPlayingScreen(s: PlayerSnapshot, player: Player?) {
             LaunchedEffect(s.index) { if (s.queue.isNotEmpty()) listState.animateScrollToItem((s.index - 1).coerceAtLeast(0)) }
             LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 itemsIndexed(s.queue) { i, item ->
-                    TvCard({ player?.seekTo(item.mediaIndex, 0); player?.play() }, Modifier.fillMaxWidth(), selected = i == s.index) {
+                    TvCard({ player?.let { it.seekTo(item.mediaIndex, 0); if (it.playbackState == Player.STATE_IDLE) it.prepare(); it.play() } }, Modifier.fillMaxWidth(), selected = i == s.index) {
                         Text("${i + 1}", Modifier.width(36.dp), color = if (i == s.index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                         Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -255,7 +255,7 @@ fun MiniPlayer(s: PlayerSnapshot, player: Player?, onOpen: () -> Unit) {
         }
         TvIconButton(Icons.Filled.SkipPrevious, "Previous", { player?.seekToPrevious() })
         TvIconButton(if (s.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (s.isPlaying) "Pause" else "Play", {
-            player?.let { if (it.isPlaying) it.pause() else it.play() }
+            player?.let { if (it.isPlaying) it.pause() else { if (it.playbackState == Player.STATE_IDLE) it.prepare(); it.play() } }
         })
         TvIconButton(Icons.Filled.SkipNext, "Next", { player?.seekToNext() })
     }

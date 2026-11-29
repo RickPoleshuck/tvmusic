@@ -15,6 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +28,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.pluckcode.tvmusic.data.Source
 import com.pluckcode.tvmusic.playback.PlaybackService
+import com.pluckcode.tvmusic.playback.PlaybackState
 import com.google.common.util.concurrent.ListenableFuture
 
 sealed interface Screen {
@@ -38,10 +41,12 @@ sealed interface Screen {
 class MainActivity : ComponentActivity() {
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private val controller = mutableStateOf<MediaController?>(null)
+    // Bumped when playback resumes on return, so the UI can switch to Now Playing.
+    private val resumed = mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { TvTheme { AppRoot(controller.value) } }
+        setContent { TvTheme { AppRoot(controller.value, resumed.intValue) } }
     }
 
     override fun onStart() {
@@ -50,14 +55,26 @@ class MainActivity : ComponentActivity() {
         val future = MediaController.Builder(this, token).buildAsync()
         controllerFuture = future
         future.addListener(
-            { controller.value = runCatching { future.get() }.getOrNull() },
+            {
+                val c = runCatching { future.get() }.getOrNull()
+                controller.value = c
+                // Pick up where we left off: the service has restored the queue; start it again if it was playing.
+                if (c != null && PlaybackState.takeResumeOnReturn(this) && c.mediaItemCount > 0) {
+                    c.prepare()
+                    c.play()
+                    resumed.intValue++
+                }
+            },
             ContextCompat.getMainExecutor(this),
         )
     }
 
     override fun onStop() {
         // Music only plays while the app is on screen; a rotation or other config change doesn't count.
-        if (!isChangingConfigurations) controller.value?.pause()
+        if (!isChangingConfigurations) controller.value?.let {
+            PlaybackState.setResumeOnReturn(this, it.playWhenReady && it.mediaItemCount > 0)
+            it.pause()
+        }
         controller.value = null
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
@@ -66,11 +83,15 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun AppRoot(controller: MediaController?) {
+fun AppRoot(controller: MediaController?, resumed: Int = 0) {
     val stack = remember { mutableStateListOf<Screen>(Screen.Home) }
     val push: (Screen) -> Unit = { stack.add(it) }
     val pop: () -> Unit = { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     val player = rememberPlayerSnapshot(controller)
+
+    LaunchedEffect(resumed) {
+        if (resumed > 0 && stack.last() != Screen.NowPlaying) push(Screen.NowPlaying)
+    }
 
     BackHandler(enabled = stack.size > 1) { pop() }
 
