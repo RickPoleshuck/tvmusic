@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.C
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -86,17 +87,21 @@ private fun playOrder(p: Player): List<Int> {
     }.toList()
 }
 
+// Tagged title when it has one, else the file name set as displayTitle; blank tags count as missing.
+private fun MediaMetadata.displayName(): String =
+    listOf(title, displayTitle).map { it?.toString()?.trim().orEmpty() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+
 private fun snapshot(p: Player): PlayerSnapshot {
     val md = p.mediaMetadata
     val queue = playOrder(p).map { i ->
-        QueueItem(i, p.getMediaItemAt(i).mediaMetadata.let { (it.title ?: it.displayTitle ?: "").toString() })
+        QueueItem(i, p.getMediaItemAt(i).mediaMetadata.displayName())
     }
     val artistLine = listOfNotNull(md.artist ?: md.albumArtist, md.albumTitle).joinToString(" — ")
     return PlayerSnapshot(
         hasMedia = p.mediaItemCount > 0,
         isPlaying = p.isPlaying,
         isActive = p.playWhenReady && (p.playbackState == Player.STATE_READY || p.playbackState == Player.STATE_BUFFERING),
-        title = (md.title ?: md.displayTitle ?: "").toString(),
+        title = md.displayName(),
         subtitle = artistLine.ifEmpty { md.subtitle?.toString() ?: "" },
         artwork = md.artworkData,
         index = queue.indexOfFirst { it.mediaIndex == p.currentMediaItemIndex }.coerceAtLeast(0),
