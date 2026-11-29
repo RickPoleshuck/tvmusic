@@ -1,5 +1,7 @@
 package com.pluckcode.tvmusic.ui
 
+import com.pluckcode.tvmusic.R
+import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -81,15 +83,15 @@ fun EditSourceScreen(initial: Source, onDone: () -> Unit) {
         if (uri == null) return@rememberLauncherForActivityResult
         val text = runCatching {
             ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
-        }.getOrElse { status = "Could not read file: ${it.describe()}"; return@rememberLauncherForActivityResult }
+        }.getOrElse { status = ctx.getString(R.string.could_not_read_file, it.describe()); return@rememberLauncherForActivityResult }
         when {
             "PRIVATE KEY" in text || text.startsWith("PuTTY-User-Key-File") -> {
-                d = d.copy(privateKey = text.trim(), auth = SftpAuth.KEY); status = "Private key imported"
+                d = d.copy(privateKey = text.trim(), auth = SftpAuth.KEY); status = ctx.getString(R.string.private_key_imported)
             }
             text.trimStart().startsWith("ssh-") || text.trimStart().startsWith("ecdsa-") -> {
-                d = d.copy(publicKey = text.trim()); status = "Public key imported"
+                d = d.copy(publicKey = text.trim()); status = ctx.getString(R.string.public_key_imported)
             }
-            else -> status = "That file doesn't look like an SSH key"
+            else -> status = ctx.getString(R.string.not_ssh_key)
         }
     }
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
@@ -103,83 +105,87 @@ fun EditSourceScreen(initial: Source, onDone: () -> Unit) {
         }
         block()
     } catch (_: ActivityNotFoundException) {
-        status = "This TV has no file picker. Paste the key or generate one instead."
+        status = ctx.getString(R.string.no_file_picker)
     }
 
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            (if (isNew) "Add " else "Edit ") + when (d.type) {
-                SourceType.SFTP -> "SFTP server"; SourceType.SMB -> "SMB share"; else -> "local folder"
-            },
+            stringResource(
+                when (d.type) {
+                    SourceType.SFTP -> if (isNew) R.string.add_sftp_server else R.string.edit_sftp_server
+                    SourceType.SMB -> if (isNew) R.string.add_smb_share else R.string.edit_smb_share
+                    else -> if (isNew) R.string.add_local_folder else R.string.edit_local_folder
+                }
+            ),
             style = MaterialTheme.typography.headlineMedium,
         )
-        Field("Display name (optional)", d.name, { d = d.copy(name = it) }, Modifier.focusRequester(first))
+        Field(stringResource(R.string.display_name_optional), d.name, { d = d.copy(name = it) }, Modifier.focusRequester(first))
 
         when (d.type) {
             SourceType.SFTP -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Field("Host", d.host, { d = d.copy(host = it) }, Modifier.weight(3f), type = KeyboardType.Uri)
-                    Field("Port", d.port.toString(), { d = d.copy(port = it.filter(Char::isDigit).take(5).toIntOrNull() ?: 0) }, Modifier.weight(1f), type = KeyboardType.Number)
+                    Field(stringResource(R.string.host), d.host, { d = d.copy(host = it) }, Modifier.weight(3f), type = KeyboardType.Uri)
+                    Field(stringResource(R.string.port), d.port.toString(), { d = d.copy(port = it.filter(Char::isDigit).take(5).toIntOrNull() ?: 0) }, Modifier.weight(1f), type = KeyboardType.Number)
                 }
-                Field("Username", d.username, { d = d.copy(username = it) })
+                Field(stringResource(R.string.username), d.username, { d = d.copy(username = it) })
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Login with:")
+                    Text(stringResource(R.string.login_with))
                     TvCard({ d = d.copy(auth = SftpAuth.PASSWORD) }, selected = d.auth == SftpAuth.PASSWORD) {
-                        Text((if (d.auth == SftpAuth.PASSWORD) "● " else "○ ") + "Password")
+                        Text((if (d.auth == SftpAuth.PASSWORD) "● " else "○ ") + stringResource(R.string.password))
                     }
                     TvCard({ d = d.copy(auth = SftpAuth.KEY) }, selected = d.auth == SftpAuth.KEY) {
-                        Text((if (d.auth == SftpAuth.KEY) "● " else "○ ") + "Public/private key")
+                        Text((if (d.auth == SftpAuth.KEY) "● " else "○ ") + stringResource(R.string.key_auth))
                     }
                 }
                 if (d.auth == SftpAuth.PASSWORD) {
-                    Field("Password", d.password, { d = d.copy(password = it) }, secret = true)
+                    Field(stringResource(R.string.password), d.password, { d = d.copy(password = it) }, secret = true)
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        TvButton("Import key file", { launchSafely { keyFilePicker.launch(arrayOf("*/*")) } }, icon = Icons.Filled.FileOpen)
-                        TvButton("Generate new key on TV", {
+                        TvButton(stringResource(R.string.import_key_file), { launchSafely { keyFilePicker.launch(arrayOf("*/*")) } }, icon = Icons.Filled.FileOpen)
+                        TvButton(stringResource(R.string.generate_key), {
                             val kp = KeyGen.ed25519()
                             d = d.copy(privateKey = kp.privatePem, publicKey = kp.publicLine, passphrase = "")
                             showPublicKey = true
                         }, icon = Icons.Filled.Key)
                         if (d.publicKey.isNotBlank()) {
-                            TvButton("Show public key", { showPublicKey = true }, icon = Icons.Filled.QrCode)
+                            TvButton(stringResource(R.string.show_public_key), { showPublicKey = true }, icon = Icons.Filled.QrCode)
                         }
                     }
                     Field(
-                        "Private key (OpenSSH / PEM / PuTTY)", d.privateKey,
+                        stringResource(R.string.private_key_label), d.privateKey,
                         { d = d.copy(privateKey = it) }, multiLine = true,
                     )
-                    Field("Public key (optional)", d.publicKey, { d = d.copy(publicKey = it) })
-                    Field("Key passphrase (if encrypted)", d.passphrase, { d = d.copy(passphrase = it) }, secret = true)
+                    Field(stringResource(R.string.public_key_optional), d.publicKey, { d = d.copy(publicKey = it) })
+                    Field(stringResource(R.string.key_passphrase), d.passphrase, { d = d.copy(passphrase = it) }, secret = true)
                 }
-                Field("Start folder (blank = home directory)", d.path, { d = d.copy(path = it) })
+                Field(stringResource(R.string.start_folder_home), d.path, { d = d.copy(path = it) })
                 if (d.hostKeyFingerprint.isNotBlank()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Trusted host key: ${d.hostKeyFingerprint}", Modifier.weight(1f), fontFamily = FontFamily.Monospace)
-                        TvButton("Forget host key", { d = d.copy(hostKeyFingerprint = "") })
+                        Text(stringResource(R.string.trusted_host_key, d.hostKeyFingerprint), Modifier.weight(1f), fontFamily = FontFamily.Monospace)
+                        TvButton(stringResource(R.string.forget_host_key), { d = d.copy(hostKeyFingerprint = "") })
                     }
                 }
             }
             SourceType.SMB -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Field("Server (name or IP)", d.host, { d = d.copy(host = it) }, Modifier.weight(3f), type = KeyboardType.Uri)
-                    Field("Port", d.port.toString(), { d = d.copy(port = it.filter(Char::isDigit).take(5).toIntOrNull() ?: 0) }, Modifier.weight(1f), type = KeyboardType.Number)
+                    Field(stringResource(R.string.server_name_ip), d.host, { d = d.copy(host = it) }, Modifier.weight(3f), type = KeyboardType.Uri)
+                    Field(stringResource(R.string.port), d.port.toString(), { d = d.copy(port = it.filter(Char::isDigit).take(5).toIntOrNull() ?: 0) }, Modifier.weight(1f), type = KeyboardType.Number)
                 }
-                Field("Share name (e.g. Music)", d.share, { d = d.copy(share = it) })
+                Field(stringResource(R.string.share_name), d.share, { d = d.copy(share = it) })
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Field("Username (blank = guest)", d.username, { d = d.copy(username = it) }, Modifier.weight(1f))
-                    Field("Domain / workgroup", d.domain, { d = d.copy(domain = it) }, Modifier.weight(1f))
+                    Field(stringResource(R.string.username_guest), d.username, { d = d.copy(username = it) }, Modifier.weight(1f))
+                    Field(stringResource(R.string.domain), d.domain, { d = d.copy(domain = it) }, Modifier.weight(1f))
                 }
-                Field("Password", d.password, { d = d.copy(password = it) }, secret = true)
-                Field("Start folder inside share (optional)", d.path, { d = d.copy(path = it) })
+                Field(stringResource(R.string.password), d.password, { d = d.copy(password = it) }, secret = true)
+                Field(stringResource(R.string.start_folder_share), d.path, { d = d.copy(path = it) })
             }
             SourceType.FOLDER -> {
                 Text(when {
-                    d.treeUri.isNotBlank() -> "Folder: ${Uri.parse(d.treeUri).lastPathSegment}"
-                    d.path.isNotBlank() -> "Folder: ${d.path.trimEnd('/')}"
-                    else -> "No folder chosen yet."
+                    d.treeUri.isNotBlank() -> stringResource(R.string.folder_label, Uri.parse(d.treeUri).lastPathSegment.orEmpty())
+                    d.path.isNotBlank() -> stringResource(R.string.folder_label, d.path.trimEnd('/'))
+                    else -> stringResource(R.string.no_folder_chosen)
                 })
-                TvButton("Choose folder…", {
+                TvButton(stringResource(R.string.choose_folder), {
                     // Many TVs ship without the system folder picker; fall back to choosing from the media library.
                     try {
                         if (hasRealHandler(ctx, Intent(Intent.ACTION_OPEN_DOCUMENT_TREE))) folderPicker.launch(null)
@@ -193,8 +199,8 @@ fun EditSourceScreen(initial: Source, onDone: () -> Unit) {
         status?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TvButton("Save", {
-                val err = validate(d)
+            TvButton(stringResource(R.string.save), {
+                val err = validate(ctx, d)
                 if (err != null) { status = err; return@TvButton }
                 SourceStore.upsert(d)
                 Connections.invalidate(d.id)
@@ -202,24 +208,24 @@ fun EditSourceScreen(initial: Source, onDone: () -> Unit) {
                 onDone()
             }, icon = Icons.Filled.Save)
             if (d.type == SourceType.SFTP || d.type == SourceType.SMB) {
-                TvButton("Test connection", {
-                    validate(d)?.let { status = it; return@TvButton }
-                    status = "Connecting…"
+                TvButton(stringResource(R.string.test_connection), {
+                    validate(ctx, d)?.let { status = it; return@TvButton }
+                    status = ctx.getString(R.string.connecting)
                     scope.launch {
                         status = withContext(Dispatchers.IO) {
                             runCatching { Connections.test(d) }.fold(
                                 { r ->
                                     if (r.fingerprint.isNotEmpty()) d = d.copy(hostKeyFingerprint = r.fingerprint)
-                                    "Connected ✓  ${r.entries} items in start folder"
+                                    ctx.getString(R.string.connected, r.entries)
                                 },
-                                { "Failed: ${it.describe()}" },
+                                { ctx.getString(R.string.failed, it.describe()) },
                             )
                         }
                     }
                 }, icon = Icons.Filled.NetworkCheck)
             }
-            TvButton("Cancel", onDone)
-            if (!isNew) TvButton("Delete", {
+            TvButton(stringResource(R.string.cancel), onDone)
+            if (!isNew) TvButton(stringResource(R.string.delete), {
                 SourceStore.remove(d.id); Connections.invalidate(d.id); TrackCache.clear(d.id); onDone()
             }, icon = Icons.Filled.Delete)
         }
@@ -239,13 +245,13 @@ fun EditSourceScreen(initial: Source, onDone: () -> Unit) {
             onDismissRequest = { showPublicKey = false },
             properties = DialogProperties(usePlatformDefaultWidth = false),
             modifier = Modifier.width(820.dp),
-            confirmButton = { TextButton({ showPublicKey = false }) { Text("Done") } },
-            title = { Text("Add this public key to the server") },
+            confirmButton = { TextButton({ showPublicKey = false }) { Text(stringResource(R.string.done)) } },
+            title = { Text(stringResource(R.string.add_public_key_title)) },
             text = {
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Image(qr, "Public key QR code", Modifier.size(260.dp))
+                    Image(qr, stringResource(R.string.public_key_qr_desc), Modifier.size(260.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Scan with your phone and append it to ~/.ssh/authorized_keys for “${d.username.ifBlank { "your user" }}” on the server, then Save and Test.")
+                        Text(stringResource(R.string.add_public_key_help, d.username.ifBlank { stringResource(R.string.your_user) }))
                         Text(d.publicKey.trim(), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Start)
                     }
                 }
@@ -254,19 +260,19 @@ fun EditSourceScreen(initial: Source, onDone: () -> Unit) {
     }
 }
 
-private fun validate(d: Source): String? = when (d.type) {
+private fun validate(ctx: Context, d: Source): String? = when (d.type) {
     SourceType.SFTP -> when {
-        d.host.isBlank() -> "Host is required"
-        d.username.isBlank() -> "Username is required"
-        d.auth == SftpAuth.KEY && d.privateKey.isBlank() -> "Import, paste or generate a private key"
+        d.host.isBlank() -> ctx.getString(R.string.host_required)
+        d.username.isBlank() -> ctx.getString(R.string.username_required)
+        d.auth == SftpAuth.KEY && d.privateKey.isBlank() -> ctx.getString(R.string.private_key_required)
         else -> null
     }
     SourceType.SMB -> when {
-        d.host.isBlank() -> "Server is required"
-        d.share.isBlank() -> "Share name is required"
+        d.host.isBlank() -> ctx.getString(R.string.server_required)
+        d.share.isBlank() -> ctx.getString(R.string.share_required)
         else -> null
     }
-    SourceType.FOLDER -> if (d.treeUri.isBlank() && d.path.isBlank()) "Choose a folder first" else null
+    SourceType.FOLDER -> if (d.treeUri.isBlank() && d.path.isBlank()) ctx.getString(R.string.choose_folder_first) else null
     SourceType.LIBRARY -> null
 }
 
@@ -292,7 +298,7 @@ private fun Field(
                 value.isEmpty() -> "—"
                 secret -> "•".repeat(minOf(value.length, 12))
                 multiLine -> value.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty() +
-                    if (value.lines().size > 1) "  (${value.lines().size} lines)" else ""
+                    if (value.lines().size > 1) "  " + stringResource(R.string.lines_count, value.lines().size) else ""
                 else -> value
             }
             Text(shown, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -331,8 +337,8 @@ private fun Field(
                     keyboardActions = KeyboardActions(onDone = { commit() }),
                 )
             },
-            confirmButton = { TextButton(commit) { Text("OK") } },
-            dismissButton = { TextButton({ editing = false }) { Text("Cancel") } },
+            confirmButton = { TextButton(commit) { Text(stringResource(R.string.ok)) } },
+            dismissButton = { TextButton({ editing = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

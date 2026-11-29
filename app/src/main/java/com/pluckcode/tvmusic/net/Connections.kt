@@ -1,5 +1,7 @@
 package com.pluckcode.tvmusic.net
 
+import com.pluckcode.tvmusic.str
+import com.pluckcode.tvmusic.R
 import com.pluckcode.tvmusic.data.SftpAuth
 import com.pluckcode.tvmusic.data.Source
 import com.pluckcode.tvmusic.data.SourceStore
@@ -116,7 +118,7 @@ object Connections {
             ssh.connect(source.host.trim(), if (source.port > 0) source.port else 22)
             when (source.auth) {
                 SftpAuth.KEY -> {
-                    if (source.privateKey.isBlank()) throw UserAuthFailure("No private key configured")
+                    if (source.privateKey.isBlank()) throw UserAuthFailure(str(R.string.no_private_key))
                     val finder = source.passphrase.takeIf { it.isNotEmpty() }
                         ?.let { PasswordUtils.createOneOff(it.toCharArray()) }
                     val keys = ssh.loadKeys(source.privateKey.trim() + "\n", source.publicKey.trim().ifEmpty { null }, finder)
@@ -145,7 +147,7 @@ object Connections {
             else AuthenticationContext(source.username.trim(), source.password.toCharArray(), source.domain.trim().ifEmpty { null })
             val session = connection.authenticate(auth)
             val share = session.connectShare(source.share.trim().trim('\\', '/')) as? DiskShare
-                ?: throw IllegalArgumentException("'${source.share}' is not a disk share")
+                ?: throw IllegalArgumentException(str(R.string.not_disk_share, source.share))
             return SmbConn(client, connection, session, share)
         } catch (e: Exception) {
             runCatching { client.close() }
@@ -176,8 +178,8 @@ fun Throwable.describe(): String {
     val msgs = generateSequence(this) { it.cause }.mapNotNull { it.message?.takeIf(String::isNotBlank) }.toList()
     val m = msgs.firstOrNull() ?: javaClass.simpleName
     return when {
-        "HOST_KEY_NOT_VERIFIABLE" in m -> "Server host key changed! If expected, use \"Forget host key\" in the source settings. ($m)"
-        "Exhausted available authentication" in m -> "Authentication failed (wrong user, password, or key not in authorized_keys)"
+        "HOST_KEY_NOT_VERIFIABLE" in m -> str(R.string.host_key_changed, m)
+        "Exhausted available authentication" in m -> str(R.string.auth_failed)
         else -> m
     }
 }

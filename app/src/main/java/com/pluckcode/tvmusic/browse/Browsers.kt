@@ -1,5 +1,7 @@
 package com.pluckcode.tvmusic.browse
 
+import com.pluckcode.tvmusic.str
+import com.pluckcode.tvmusic.R
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
@@ -170,7 +172,7 @@ private class TreeBrowser(private val ctx: Context, source: Source) : Browser {
                     )
                 }
             }
-        } ?: throw IllegalStateException("Folder is no longer accessible. Edit the source and choose it again.")
+        } ?: throw IllegalStateException(str(R.string.folder_inaccessible))
         out.sortedWith(entryOrder)
     }
 }

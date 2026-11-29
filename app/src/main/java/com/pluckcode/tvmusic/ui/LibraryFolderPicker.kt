@@ -1,5 +1,7 @@
 package com.pluckcode.tvmusic.ui
 
+import com.pluckcode.tvmusic.R
+import androidx.compose.ui.res.stringResource
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -58,7 +60,7 @@ fun LibraryFolderPicker(onPick: (path: String) -> Unit, onDismiss: () -> Unit) {
     LaunchedEffect(path, granted) {
         folders = null
         error = null
-        if (!granted) { permLauncher.launch(audioPermission); error = "Permission to read music is needed."; return@LaunchedEffect }
+        if (!granted) { permLauncher.launch(audioPermission); error = ctx.getString(R.string.permission_needed); return@LaunchedEffect }
         try {
             folders = browser.list(path).filter { it.isDir }.map { it.path }
         } catch (e: Exception) {
@@ -71,21 +73,21 @@ fun LibraryFolderPicker(onPick: (path: String) -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier.width(720.dp),
-        confirmButton = { TextButton(onDismiss) { Text("Cancel") } },
-        title = { Text(path.trimEnd('/').ifEmpty { "Choose a music folder" }, maxLines = 1, overflow = TextOverflow.StartEllipsis) },
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+        title = { Text(path.trimEnd('/').ifEmpty { stringResource(R.string.choose_music_folder) }, maxLines = 1, overflow = TextOverflow.StartEllipsis) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (path.isNotEmpty()) {
-                        TvButton("Use this folder", { onPick(path) }, Modifier.focusRequester(focus), icon = Icons.Filled.Check)
-                        TvButton("Up", { path = path.trimEnd('/').substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" } }, icon = Icons.Filled.ArrowUpward)
+                        TvButton(stringResource(R.string.use_this_folder), { onPick(path) }, Modifier.focusRequester(focus), icon = Icons.Filled.Check)
+                        TvButton(stringResource(R.string.up), { path = path.trimEnd('/').substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" } }, icon = Icons.Filled.ArrowUpward)
                     }
                 }
                 val list = folders
                 when {
                     error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
-                    list == null -> Text("Loading…")
-                    list.isEmpty() && path.isEmpty() -> Text("No music found on this TV or its USB drives.")
+                    list == null -> Text(stringResource(R.string.loading))
+                    list.isEmpty() && path.isEmpty() -> Text(stringResource(R.string.no_music_on_tv))
                     else -> LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(list, key = { it }) { dir ->
                             TvCard(

@@ -2,6 +2,8 @@
 
 package com.pluckcode.tvmusic.playback
 
+import com.pluckcode.tvmusic.str
+import com.pluckcode.tvmusic.R
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.C
@@ -83,7 +85,7 @@ private class RoutingDataSource(private val remote: DataSource, private val fall
 }
 
 private fun sourceOf(uri: Uri) =
-    SourceStore.get(uri.authority ?: "") ?: throw IOException("Music source no longer exists")
+    SourceStore.get(uri.authority ?: "") ?: throw IOException(str(R.string.source_gone))
 
 private fun remaining(spec: DataSpec, fileLength: Long): Long {
     if (spec.position > fileLength) {

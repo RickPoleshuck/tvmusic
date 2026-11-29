@@ -1,5 +1,7 @@
 package com.pluckcode.tvmusic.ui
 
+import com.pluckcode.tvmusic.R
+import androidx.compose.ui.res.stringResource
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,8 +74,8 @@ fun HomeScreen(player: Player?, onOpen: (Source) -> Unit, onEdit: (Source) -> Un
     Column {
         // Drawn above the list so the menu button's focus label isn't hidden behind the first card.
         Row(Modifier.fillMaxWidth().zIndex(1f), verticalAlignment = Alignment.CenterVertically) {
-            Text("TV Music", style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
-            ShuffleAllButton("Shuffle all music", player, onPlaying) { onFound ->
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
+            ShuffleAllButton(stringResource(R.string.shuffle_all_music), player, onPlaying) { onFound ->
                 // Walk every source in turn; one that is offline or unreadable is skipped rather than failing the rest.
                 val items = mutableListOf<MediaItem>()
                 var firstError: Exception? = null
@@ -91,10 +93,10 @@ fun HomeScreen(player: Player?, onOpen: (Source) -> Unit, onEdit: (Source) -> Un
                 items
             }
             Spacer(Modifier.width(12.dp))
-            TvIconButton(Icons.Filled.Refresh, "Rescan all music", {
+            TvIconButton(Icons.Filled.Refresh, stringResource(R.string.rescan_all_music), {
                 TrackCache.clearAll()
-                Toast.makeText(ctx, "Music will be rescanned on the next shuffle", Toast.LENGTH_SHORT).show()
-            }, label = "Rescan")
+                Toast.makeText(ctx, R.string.rescan_toast, Toast.LENGTH_SHORT).show()
+            }, label = stringResource(R.string.rescan))
             Spacer(Modifier.width(12.dp))
             ConfigMenu(saved, onEdit)
         }
@@ -126,7 +128,7 @@ private fun ConfigMenu(saved: List<Source>, onEdit: (Source) -> Unit) {
     val pick: (Source) -> Unit = { open = false; onEdit(it) }
 
     Box {
-        TvIconButton(Icons.Filled.Menu, "Settings", { open = true })
+        TvIconButton(Icons.Filled.Menu, stringResource(R.string.settings), { open = true })
         DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },
@@ -137,17 +139,17 @@ private fun ConfigMenu(saved: List<Source>, onEdit: (Source) -> Unit) {
                 Modifier.width(320.dp).padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                TvButton("Add SFTP", { pick(Source(type = SourceType.SFTP, port = 22)) }, Modifier.fillMaxWidth().focusRequester(firstItem), icon = Icons.Filled.Add)
-                TvButton("Add SMB share", { pick(Source(type = SourceType.SMB, port = 445)) }, Modifier.fillMaxWidth(), icon = Icons.Filled.Add)
-                TvButton("Add local folder", { pick(Source(type = SourceType.FOLDER)) }, Modifier.fillMaxWidth(), icon = Icons.Filled.Add)
+                TvButton(stringResource(R.string.add_sftp), { pick(Source(type = SourceType.SFTP, port = 22)) }, Modifier.fillMaxWidth().focusRequester(firstItem), icon = Icons.Filled.Add)
+                TvButton(stringResource(R.string.add_smb), { pick(Source(type = SourceType.SMB, port = 445)) }, Modifier.fillMaxWidth(), icon = Icons.Filled.Add)
+                TvButton(stringResource(R.string.add_folder), { pick(Source(type = SourceType.FOLDER)) }, Modifier.fillMaxWidth(), icon = Icons.Filled.Add)
                 if (saved.isNotEmpty()) {
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
                     saved.forEach { s ->
-                        TvButton("Edit ${s.displayName}", { pick(s) }, Modifier.fillMaxWidth(), icon = Icons.Filled.Edit)
+                        TvButton(stringResource(R.string.edit_source, s.displayName), { pick(s) }, Modifier.fillMaxWidth(), icon = Icons.Filled.Edit)
                     }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                TvButton("About", { open = false; showAbout = true }, Modifier.fillMaxWidth(), icon = Icons.Filled.Info)
+                TvButton(stringResource(R.string.about), { open = false; showAbout = true }, Modifier.fillMaxWidth(), icon = Icons.Filled.Info)
             }
         }
     }

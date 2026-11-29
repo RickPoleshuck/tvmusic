@@ -1,5 +1,8 @@
 package com.pluckcode.tvmusic.ui
 
+import androidx.compose.ui.platform.LocalContext
+import com.pluckcode.tvmusic.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.runtime.Composable
@@ -34,12 +37,13 @@ fun ShuffleAllButton(
     collect: suspend (onFound: (Int) -> Unit) -> List<MediaItem>,
 ) {
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     var job by remember { mutableStateOf<Job?>(null) }
     var found by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
 
     val text = when {
-        job != null -> "Finding music… $found (press to stop)"
+        job != null -> stringResource(R.string.finding_music, found)
         error != null -> "$label – ${error}"
         else -> label
     }
@@ -56,8 +60,8 @@ fun ShuffleAllButton(
                     val items = collect { found = it }
                     val p = player
                     when {
-                        items.isEmpty() -> error = "no music found"
-                        p == null -> error = "player not ready"
+                        items.isEmpty() -> error = ctx.getString(R.string.no_music_found)
+                        p == null -> error = ctx.getString(R.string.player_not_ready)
                         else -> {
                             val byId = items.associateBy { it.mediaId }
                             val ordered = withContext(Dispatchers.IO) { PlayHistory.shuffleOrder(byId.keys.toList()) }

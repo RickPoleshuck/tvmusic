@@ -1,5 +1,7 @@
 package com.pluckcode.tvmusic.ui
 
+import com.pluckcode.tvmusic.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,17 +32,17 @@ fun AboutDialog(onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier.width(720.dp),
-        confirmButton = { TextButton(onDismiss) { Text("Done") } },
-        title = { Text("About TV Music") },
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.done)) } },
+        title = { Text(stringResource(R.string.about_title)) },
         text = {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Version $version", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.version, version.orEmpty()), style = MaterialTheme.typography.titleMedium)
                     Text("PluckCode LLC", style = MaterialTheme.typography.titleMedium)
-                    Text("© 2026 PluckCode LLC. Licensed under the Apache License 2.0.")
-                    Text("Questions or feedback? Scan the code with your phone to email $CONTACT_EMAIL.")
+                    Text(stringResource(R.string.copyright))
+                    Text(stringResource(R.string.about_feedback, CONTACT_EMAIL))
                 }
-                Image(qr, "QR code to email $CONTACT_EMAIL", Modifier.size(220.dp))
+                Image(qr, stringResource(R.string.qr_email_desc, CONTACT_EMAIL), Modifier.size(220.dp))
             }
         },
     )

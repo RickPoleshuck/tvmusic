@@ -1,5 +1,7 @@
 package com.pluckcode.tvmusic.data
 
+import com.pluckcode.tvmusic.str
+import com.pluckcode.tvmusic.R
 import org.json.JSONObject
 import java.util.UUID
 
@@ -40,18 +42,18 @@ data class Source(
             when (type) {
                 SourceType.SFTP -> "$username@$host"
                 SourceType.SMB -> "\\\\$host\\$share"
-                SourceType.FOLDER -> "Local folder"
-                SourceType.LIBRARY -> "Music on this device"
+                SourceType.FOLDER -> str(R.string.local_folder)
+                SourceType.LIBRARY -> str(R.string.music_on_device)
             }
         }
 
     val subtitle: String
         get() = when (type) {
             SourceType.SFTP -> "SFTP · $username@$host:${if (port > 0) port else 22}" +
-                (if (auth == SftpAuth.KEY) " · key" else "")
+                (if (auth == SftpAuth.KEY) " · " + str(R.string.key_suffix) else "")
             SourceType.SMB -> "SMB · \\\\$host\\$share"
-            SourceType.FOLDER -> "Local folder"
-            SourceType.LIBRARY -> "Device & USB storage"
+            SourceType.FOLDER -> str(R.string.local_folder)
+            SourceType.LIBRARY -> str(R.string.device_usb_storage)
         }
 
     fun toJson(): JSONObject = JSONObject().apply {

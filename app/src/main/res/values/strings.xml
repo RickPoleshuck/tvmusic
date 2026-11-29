@@ -1,3 +1,128 @@
 <resources>
     <string name="app_name">TV Music</string>
+
+    <!-- Common -->
+    <string name="done">Done</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="retry">Retry</string>
+    <string name="refresh">Refresh</string>
+    <string name="loading">Loading…</string>
+    <string name="permission_needed">Permission to read music is needed.</string>
+
+    <!-- Home -->
+    <string name="shuffle_all_music">Shuffle all music</string>
+    <string name="rescan_all_music">Rescan all music</string>
+    <string name="rescan">Rescan</string>
+    <string name="rescan_toast">Music will be rescanned on the next shuffle</string>
+    <string name="settings">Settings</string>
+    <string name="add_sftp">Add SFTP</string>
+    <string name="add_smb">Add SMB share</string>
+    <string name="add_folder">Add local folder</string>
+    <string name="edit_source">Edit %1$s</string>
+    <string name="about">About</string>
+
+    <!-- About -->
+    <string name="about_title">About TV Music</string>
+    <string name="version">Version %1$s</string>
+    <string name="copyright">© 2026 PluckCode LLC. Licensed under the Apache License 2.0.</string>
+    <string name="about_feedback">Questions or feedback? Scan the code with your phone to email %1$s.</string>
+    <string name="qr_email_desc">QR code to email %1$s</string>
+
+    <!-- Sources -->
+    <string name="local_folder">Local folder</string>
+    <string name="music_on_device">Music on this device</string>
+    <string name="device_usb_storage">Device &amp; USB storage</string>
+    <string name="key_suffix">key</string>
+
+    <!-- Browse -->
+    <string name="play_all">Play all (%1$d)</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="shuffle_everything_here">Shuffle everything here</string>
+    <string name="empty_folder">No folders or audio files here.</string>
+    <string name="finding_music">Finding music… %1$d (press to stop)</string>
+    <string name="no_music_found">no music found</string>
+    <string name="player_not_ready">player not ready</string>
+
+    <!-- Now playing -->
+    <string name="nothing_playing">Nothing playing</string>
+    <string name="track_of">Track %1$d of %2$d</string>
+    <string name="up_next">Up next</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="back_10">Back 10 seconds</string>
+    <string name="rewind">Rewind</string>
+    <string name="forward_10">Forward 10 seconds</string>
+    <string name="forward">Forward</string>
+    <string name="repeat">Repeat</string>
+
+    <!-- Edit source -->
+    <string name="add_sftp_server">Add SFTP server</string>
+    <string name="edit_sftp_server">Edit SFTP server</string>
+    <string name="add_smb_share">Add SMB share</string>
+    <string name="edit_smb_share">Edit SMB share</string>
+    <string name="add_local_folder">Add local folder</string>
+    <string name="edit_local_folder">Edit local folder</string>
+    <string name="display_name_optional">Display name (optional)</string>
+    <string name="host">Host</string>
+    <string name="port">Port</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="login_with">Login with:</string>
+    <string name="key_auth">Public/private key</string>
+    <string name="import_key_file">Import key file</string>
+    <string name="generate_key">Generate new key on TV</string>
+    <string name="show_public_key">Show public key</string>
+    <string name="private_key_label">Private key (OpenSSH / PEM / PuTTY)</string>
+    <string name="public_key_optional">Public key (optional)</string>
+    <string name="key_passphrase">Key passphrase (if encrypted)</string>
+    <string name="start_folder_home">Start folder (blank = home directory)</string>
+    <string name="trusted_host_key">Trusted host key: %1$s</string>
+    <string name="forget_host_key">Forget host key</string>
+    <string name="server_name_ip">Server (name or IP)</string>
+    <string name="share_name">Share name (e.g. Music)</string>
+    <string name="username_guest">Username (blank = guest)</string>
+    <string name="domain">Domain / workgroup</string>
+    <string name="start_folder_share">Start folder inside share (optional)</string>
+    <string name="folder_label">Folder: %1$s</string>
+    <string name="no_folder_chosen">No folder chosen yet.</string>
+    <string name="choose_folder">Choose folder…</string>
+    <string name="test_connection">Test connection</string>
+    <string name="connecting">Connecting…</string>
+    <string name="connected">Connected ✓  %1$d items in start folder</string>
+    <string name="failed">Failed: %1$s</string>
+    <string name="could_not_read_file">Could not read file: %1$s</string>
+    <string name="private_key_imported">Private key imported</string>
+    <string name="public_key_imported">Public key imported</string>
+    <string name="not_ssh_key">That file doesn\'t look like an SSH key</string>
+    <string name="no_file_picker">This TV has no file picker. Paste the key or generate one instead.</string>
+    <string name="add_public_key_title">Add this public key to the server</string>
+    <string name="public_key_qr_desc">Public key QR code</string>
+    <string name="add_public_key_help">Scan with your phone and append it to ~/.ssh/authorized_keys for “%1$s” on the server, then Save and Test.</string>
+    <string name="your_user">your user</string>
+    <string name="lines_count">(%1$d lines)</string>
+    <string name="host_required">Host is required</string>
+    <string name="username_required">Username is required</string>
+    <string name="private_key_required">Import, paste or generate a private key</string>
+    <string name="server_required">Server is required</string>
+    <string name="share_required">Share name is required</string>
+    <string name="choose_folder_first">Choose a folder first</string>
+
+    <!-- Folder picker -->
+    <string name="choose_music_folder">Choose a music folder</string>
+    <string name="use_this_folder">Use this folder</string>
+    <string name="up">Up</string>
+    <string name="no_music_on_tv">No music found on this TV or its USB drives.</string>
+
+    <!-- Errors -->
+    <string name="host_key_changed">Server host key changed! If expected, use \"Forget host key\" in the source settings. (%1$s)</string>
+    <string name="auth_failed">Authentication failed (wrong user, password, or key not in authorized_keys)</string>
+    <string name="no_private_key">No private key configured</string>
+    <string name="not_disk_share">\'%1$s\' is not a disk share</string>
+    <string name="folder_inaccessible">Folder is no longer accessible. Edit the source and choose it again.</string>
+    <string name="source_gone">Music source no longer exists</string>
 </resources>

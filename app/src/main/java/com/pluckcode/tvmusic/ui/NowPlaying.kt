@@ -1,5 +1,7 @@
 package com.pluckcode.tvmusic.ui
 
+import com.pluckcode.tvmusic.R
+import androidx.compose.ui.res.stringResource
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -176,10 +178,10 @@ fun NowPlayingScreen(s: PlayerSnapshot, player: Player?) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                 Artwork(s.artwork, 200)
                 Column(Modifier.weight(1f)) {
-                    Text(s.title.ifEmpty { "Nothing playing" }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(s.title.ifEmpty { stringResource(R.string.nothing_playing) }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(6.dp))
                     Text(s.subtitle, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (s.queue.isNotEmpty()) Text("Track ${s.index + 1} of ${s.queue.size}", style = MaterialTheme.typography.bodyMedium)
+                    if (s.queue.isNotEmpty()) Text(stringResource(R.string.track_of, s.index + 1, s.queue.size), style = MaterialTheme.typography.bodyMedium)
                     s.error?.let { Text(it, color = MaterialTheme.colorScheme.error, maxLines = 3) }
                 }
             }
@@ -193,20 +195,20 @@ fun NowPlayingScreen(s: PlayerSnapshot, player: Player?) {
             }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                TvIconButton(Icons.Filled.Shuffle, "Shuffle", { player?.shuffleModeEnabled = !s.shuffle }, active = s.shuffle)
-                TvIconButton(Icons.Filled.SkipPrevious, "Previous", { player?.seekToPrevious() })
-                TvIconButton(Icons.Filled.Replay10, "Back 10 seconds", { player?.let { it.seekTo((it.currentPosition - 10_000).coerceAtLeast(0)) } }, label = "Rewind")
+                TvIconButton(Icons.Filled.Shuffle, stringResource(R.string.shuffle), { player?.shuffleModeEnabled = !s.shuffle }, active = s.shuffle)
+                TvIconButton(Icons.Filled.SkipPrevious, stringResource(R.string.previous), { player?.seekToPrevious() })
+                TvIconButton(Icons.Filled.Replay10, stringResource(R.string.back_10), { player?.let { it.seekTo((it.currentPosition - 10_000).coerceAtLeast(0)) } }, label = stringResource(R.string.rewind))
                 TvIconButton(
                     if (s.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    if (s.isPlaying) "Pause" else "Play",
+                    if (s.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play),
                     { player?.let { if (it.isPlaying) it.pause() else { if (it.playbackState == Player.STATE_IDLE) it.prepare(); it.play() } } },
                     Modifier.focusRequester(playFocus), big = true,
                 )
-                TvIconButton(Icons.Filled.Forward10, "Forward 10 seconds", { player?.let { it.seekTo(it.currentPosition + 10_000) } }, label = "Forward")
-                TvIconButton(Icons.Filled.SkipNext, "Next", { player?.seekToNext() })
+                TvIconButton(Icons.Filled.Forward10, stringResource(R.string.forward_10), { player?.let { it.seekTo(it.currentPosition + 10_000) } }, label = stringResource(R.string.forward))
+                TvIconButton(Icons.Filled.SkipNext, stringResource(R.string.next), { player?.seekToNext() })
                 TvIconButton(
                     if (s.repeatMode == Player.REPEAT_MODE_ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
-                    "Repeat",
+                    stringResource(R.string.repeat),
                     {
                         player?.repeatMode = when (s.repeatMode) {
                             Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
@@ -221,7 +223,7 @@ fun NowPlayingScreen(s: PlayerSnapshot, player: Player?) {
 
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Up next", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.up_next), style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.weight(1f))
                 Clock()
             }
@@ -253,10 +255,10 @@ fun MiniPlayer(s: PlayerSnapshot, player: Player?, onOpen: () -> Unit) {
                 )
             }
         }
-        TvIconButton(Icons.Filled.SkipPrevious, "Previous", { player?.seekToPrevious() })
-        TvIconButton(if (s.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (s.isPlaying) "Pause" else "Play", {
+        TvIconButton(Icons.Filled.SkipPrevious, stringResource(R.string.previous), { player?.seekToPrevious() })
+        TvIconButton(if (s.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (s.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play), {
             player?.let { if (it.isPlaying) it.pause() else { if (it.playbackState == Player.STATE_IDLE) it.prepare(); it.play() } }
         })
-        TvIconButton(Icons.Filled.SkipNext, "Next", { player?.seekToNext() })
+        TvIconButton(Icons.Filled.SkipNext, stringResource(R.string.next), { player?.seekToNext() })
     }
 }

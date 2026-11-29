@@ -1,5 +1,7 @@
 package com.pluckcode.tvmusic.ui
 
+import com.pluckcode.tvmusic.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -86,7 +88,7 @@ fun BrowseScreen(source: Source, player: Player?, onPlaying: () -> Unit) {
 
     val crumb = crumbs.last()
     LaunchedEffect(crumb.path, reload, granted) {
-        if (!granted) { permLauncher.launch(audioPermission); load = Load.Err("Permission to read music is needed."); return@LaunchedEffect }
+        if (!granted) { permLauncher.launch(audioPermission); load = Load.Err(ctx.getString(R.string.permission_needed)); return@LaunchedEffect }
         load = Load.Loading
         load = try {
             Load.Ok(browser.list(crumb.path))
@@ -124,12 +126,12 @@ fun BrowseScreen(source: Source, player: Player?, onPlaying: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         when (val l = load) {
             Load.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CircularProgressIndicator(); Text("Loading…")
+                CircularProgressIndicator(); Text(stringResource(R.string.loading))
             }
             is Load.Err -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(l.message, color = MaterialTheme.colorScheme.error)
                 TvButton(
-                    "Retry",
+                    stringResource(R.string.retry),
                     { if (!granted) permLauncher.launch(audioPermission) else reload++ },
                     Modifier.focusRequester(focusTarget),
                     icon = Icons.Filled.Refresh,
@@ -142,18 +144,18 @@ fun BrowseScreen(source: Source, player: Player?, onPlaying: () -> Unit) {
                     item {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (files.isNotEmpty()) {
-                                TvButton("Play all (${files.size})", { play(files, 0) }, icon = Icons.Filled.PlayArrow)
-                                TvButton("Shuffle", { play(files, 0, shuffle = true) }, icon = Icons.Filled.Shuffle)
+                                TvButton(stringResource(R.string.play_all, files.size), { play(files, 0) }, icon = Icons.Filled.PlayArrow)
+                                TvButton(stringResource(R.string.shuffle), { play(files, 0, shuffle = true) }, icon = Icons.Filled.Shuffle)
                             }
                             if (l.entries.any { it.isDir }) {
-                                ShuffleAllButton("Shuffle everything here", player, onPlaying) { onFound ->
+                                ShuffleAllButton(stringResource(R.string.shuffle_everything_here), player, onPlaying) { onFound ->
                                     cachedTracks(ctx, source, crumb.path, onFound).map { it.toMediaItem(crumb.name) }
                                 }
                             }
-                            TvButton("Refresh", { PlayHistory.clearAll(); TrackCache.clear(source.id); crumb.returnIndex = 0; reload++ }, icon = Icons.Filled.Refresh)
+                            TvButton(stringResource(R.string.refresh), { PlayHistory.clearAll(); TrackCache.clear(source.id); crumb.returnIndex = 0; reload++ }, icon = Icons.Filled.Refresh)
                         }
                     }
-                    if (l.entries.isEmpty()) item { Text("No folders or audio files here.") }
+                    if (l.entries.isEmpty()) item { Text(stringResource(R.string.empty_folder)) }
                     itemsIndexed(l.entries, key = { _, e -> e.path }) { i, e ->
                         val idx = i + HEADER_ITEMS
                         TvCard(

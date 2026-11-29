@@ -1,0 +1,128 @@
+    <resources>
+    <string name="app_name">TV Music</string>
+
+    <!-- Common -->
+    <string name="done">Listo</string>
+    <string name="ok">Aceptar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="delete">Eliminar</string>
+    <string name="retry">Reintentar</string>
+    <string name="refresh">Actualizar</string>
+    <string name="loading">Cargando…</string>
+    <string name="permission_needed">Se necesita permiso para leer la música.</string>
+
+    <!-- Home -->
+    <string name="shuffle_all_music">Reproducir toda la música al azar</string>
+    <string name="rescan_all_music">Volver a explorar toda la música</string>
+    <string name="rescan">Explorar</string>
+    <string name="rescan_toast">La música se volverá a explorar en la próxima reproducción aleatoria</string>
+    <string name="settings">Configuración</string>
+    <string name="add_sftp">Agregar SFTP</string>
+    <string name="add_smb">Agregar recurso SMB</string>
+    <string name="add_folder">Agregar carpeta local</string>
+    <string name="edit_source">Editar %1$s</string>
+    <string name="about">Acerca de</string>
+
+    <!-- About -->
+    <string name="about_title">Acerca de TV Music</string>
+    <string name="version">Versión %1$s</string>
+    <string name="copyright">© 2026 PluckCode LLC. Con licencia Apache 2.0.</string>
+    <string name="about_feedback">¿Preguntas o comentarios? Escanea el código con tu teléfono para escribir a %1$s.</string>
+    <string name="qr_email_desc">Código QR para escribir a %1$s</string>
+
+    <!-- Sources -->
+    <string name="local_folder">Carpeta local</string>
+    <string name="music_on_device">Música en este dispositivo</string>
+    <string name="device_usb_storage">Almacenamiento del dispositivo y USB</string>
+    <string name="key_suffix">clave</string>
+
+    <!-- Browse -->
+    <string name="play_all">Reproducir todo (%1$d)</string>
+    <string name="shuffle">Aleatorio</string>
+    <string name="shuffle_everything_here">Todo lo de aquí al azar</string>
+    <string name="empty_folder">No hay carpetas ni archivos de audio aquí.</string>
+    <string name="finding_music">Buscando música… %1$d (pulsa para detener)</string>
+    <string name="no_music_found">no se encontró música</string>
+    <string name="player_not_ready">el reproductor no está listo</string>
+
+    <!-- Now playing -->
+    <string name="nothing_playing">No se está reproduciendo nada</string>
+    <string name="track_of">Pista %1$d de %2$d</string>
+    <string name="up_next">A continuación</string>
+    <string name="previous">Anterior</string>
+    <string name="next">Siguiente</string>
+    <string name="play">Reproducir</string>
+    <string name="pause">Pausa</string>
+    <string name="back_10">Retroceder 10 segundos</string>
+    <string name="rewind">Retroceder</string>
+    <string name="forward_10">Avanzar 10 segundos</string>
+    <string name="forward">Avanzar</string>
+    <string name="repeat">Repetir</string>
+
+    <!-- Edit source -->
+    <string name="add_sftp_server">Agregar servidor SFTP</string>
+    <string name="edit_sftp_server">Editar servidor SFTP</string>
+    <string name="add_smb_share">Agregar recurso SMB</string>
+    <string name="edit_smb_share">Editar recurso SMB</string>
+    <string name="add_local_folder">Agregar carpeta local</string>
+    <string name="edit_local_folder">Editar carpeta local</string>
+    <string name="display_name_optional">Nombre para mostrar (opcional)</string>
+    <string name="host">Servidor</string>
+    <string name="port">Puerto</string>
+    <string name="username">Usuario</string>
+    <string name="password">Contraseña</string>
+    <string name="login_with">Iniciar sesión con:</string>
+    <string name="key_auth">Clave pública/privada</string>
+    <string name="import_key_file">Importar archivo de clave</string>
+    <string name="generate_key">Generar clave nueva en la TV</string>
+    <string name="show_public_key">Mostrar clave pública</string>
+    <string name="private_key_label">Clave privada (OpenSSH / PEM / PuTTY)</string>
+    <string name="public_key_optional">Clave pública (opcional)</string>
+    <string name="key_passphrase">Frase de contraseña de la clave (si está cifrada)</string>
+    <string name="start_folder_home">Carpeta inicial (vacío = carpeta personal)</string>
+    <string name="trusted_host_key">Clave de servidor de confianza: %1$s</string>
+    <string name="forget_host_key">Olvidar clave del servidor</string>
+    <string name="server_name_ip">Servidor (nombre o IP)</string>
+    <string name="share_name">Nombre del recurso (p. ej., Music)</string>
+    <string name="username_guest">Usuario (vacío = invitado)</string>
+    <string name="domain">Dominio / grupo de trabajo</string>
+    <string name="start_folder_share">Carpeta inicial dentro del recurso (opcional)</string>
+    <string name="folder_label">Carpeta: %1$s</string>
+    <string name="no_folder_chosen">Todavía no se eligió ninguna carpeta.</string>
+    <string name="choose_folder">Elegir carpeta…</string>
+    <string name="test_connection">Probar conexión</string>
+    <string name="connecting">Conectando…</string>
+    <string name="connected">Conectado ✓  %1$d elementos en la carpeta inicial</string>
+    <string name="failed">Error: %1$s</string>
+    <string name="could_not_read_file">No se pudo leer el archivo: %1$s</string>
+    <string name="private_key_imported">Clave privada importada</string>
+    <string name="public_key_imported">Clave pública importada</string>
+    <string name="not_ssh_key">Ese archivo no parece una clave SSH</string>
+    <string name="no_file_picker">Esta TV no tiene selector de archivos. Pega la clave o genera una.</string>
+    <string name="add_public_key_title">Agrega esta clave pública al servidor</string>
+    <string name="public_key_qr_desc">Código QR de la clave pública</string>
+    <string name="add_public_key_help">Escanéala con tu teléfono y agrégala a ~/.ssh/authorized_keys de “%1$s” en el servidor; luego pulsa Guardar y Probar conexión.</string>
+    <string name="your_user">tu usuario</string>
+    <string name="lines_count">(%1$d líneas)</string>
+    <string name="host_required">El servidor es obligatorio</string>
+    <string name="username_required">El usuario es obligatorio</string>
+    <string name="private_key_required">Importa, pega o genera una clave privada</string>
+    <string name="server_required">El servidor es obligatorio</string>
+    <string name="share_required">El nombre del recurso es obligatorio</string>
+    <string name="choose_folder_first">Primero elige una carpeta</string>
+
+    <!-- Folder picker -->
+    <string name="choose_music_folder">Elige una carpeta de música</string>
+    <string name="use_this_folder">Usar esta carpeta</string>
+    <string name="up">Subir</string>
+    <string name="no_music_on_tv">No se encontró música en esta TV ni en sus unidades USB.</string>
+
+    <!-- Errors -->
+    <string name="host_key_changed">¡La clave del servidor cambió! Si es lo esperado, usa \"Olvidar clave del servidor\" en la configuración de la fuente. (%1$s)</string>
+    <string name="auth_failed">Error de autenticación (usuario o contraseña incorrectos, o la clave no está en authorized_keys)</string>
+    <string name="no_private_key">No hay ninguna clave privada configurada</string>
+    <string name="not_disk_share">\'%1$s\' no es un recurso de disco</string>
+    <string name="folder_inaccessible">La carpeta ya no está accesible. Edita la fuente y vuelve a elegirla.</string>
+    <string name="source_gone">La fuente de música ya no existe</string>
+</resources>
