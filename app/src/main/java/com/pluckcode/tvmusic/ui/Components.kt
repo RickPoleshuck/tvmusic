@@ -16,13 +16,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,9 +35,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import com.pluckcode.tvmusic.R
 import com.google.zxing.BarcodeFormat
+import kotlinx.coroutines.delay
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 
@@ -139,4 +146,27 @@ fun qrBitmap(text: String, size: Int = 600): Bitmap {
     val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size, mapOf(EncodeHintType.MARGIN to 1))
     val px = IntArray(size * size) { if (m[it % size, it / size]) 0xFF000000.toInt() else 0xFFFFFFFF.toInt() }
     return Bitmap.createBitmap(px, size, size, Bitmap.Config.ARGB_8888)
+}
+
+/** True once [active] has stayed true for [afterMs], so brief waits don't flash a "working" message. */
+@Composable
+fun rememberDelayed(active: Boolean, afterMs: Long = 500): Boolean {
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(active) {
+        shown = false
+        if (active) {
+            delay(afterMs)
+            shown = true
+        }
+    }
+    return shown
+}
+
+/** A spinner with "Working…", for when the app is busy (connecting to the player, reaching the server). */
+@Composable
+fun WorkingMessage(modifier: Modifier = Modifier, small: Boolean = false) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (small) 8.dp else 12.dp)) {
+        CircularProgressIndicator(Modifier.size(if (small) 16.dp else 24.dp), strokeWidth = if (small) 2.dp else 3.dp)
+        Text(stringResource(R.string.working), style = if (small) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge)
+    }
 }

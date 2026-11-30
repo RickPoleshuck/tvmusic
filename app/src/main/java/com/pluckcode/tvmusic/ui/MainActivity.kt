@@ -88,6 +88,7 @@ fun AppRoot(controller: MediaController?, resumed: Int = 0) {
     val push: (Screen) -> Unit = { stack.add(it) }
     val pop: () -> Unit = { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     val player = rememberPlayerSnapshot(controller)
+    val connecting = rememberDelayed(controller == null)
 
     LaunchedEffect(resumed) {
         if (resumed > 0 && stack.last() != Screen.NowPlaying) push(Screen.NowPlaying)
@@ -121,6 +122,10 @@ fun AppRoot(controller: MediaController?, resumed: Int = 0) {
             if (player.hasMedia && stack.last() != Screen.NowPlaying) {
                 Spacer(Modifier.height(12.dp))
                 MiniPlayer(player, controller, onOpen = { push(Screen.NowPlaying) })
+            } else if (connecting) {
+                // The player service is still starting up and restoring the saved queue.
+                Spacer(Modifier.height(12.dp))
+                WorkingMessage()
             }
         }
     }
