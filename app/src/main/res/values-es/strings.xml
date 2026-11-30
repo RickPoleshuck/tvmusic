@@ -10,7 +10,6 @@
     <string name="retry">Reintentar</string>
     <string name="refresh">Actualizar</string>
     <string name="loading">Cargando…</string>
-    <string name="working">Procesando…</string>
     <string name="permission_needed">Se necesita permiso para leer la música.</string>
 
     <!-- Home -->

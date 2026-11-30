@@ -9,10 +9,13 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,10 +38,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import com.pluckcode.tvmusic.R
 import com.google.zxing.BarcodeFormat
 import kotlinx.coroutines.delay
 import com.google.zxing.EncodeHintType
@@ -162,11 +163,8 @@ fun rememberDelayed(active: Boolean, afterMs: Long = 500): Boolean {
     return shown
 }
 
-/** A spinner with "Working…", for when the app is busy (connecting to the player, reaching the server). */
+/** A large spinner centred over its parent (about a third of its height), shown while the app is working. */
 @Composable
-fun WorkingMessage(modifier: Modifier = Modifier, small: Boolean = false) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (small) 8.dp else 12.dp)) {
-        CircularProgressIndicator(Modifier.size(if (small) 16.dp else 24.dp), strokeWidth = if (small) 2.dp else 3.dp)
-        Text(stringResource(R.string.working), style = if (small) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge)
-    }
+fun BoxScope.WorkingOverlay() {
+    CircularProgressIndicator(Modifier.align(Alignment.Center).fillMaxHeight(1f / 3).aspectRatio(1f), strokeWidth = 10.dp)
 }

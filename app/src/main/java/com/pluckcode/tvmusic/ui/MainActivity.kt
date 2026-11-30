@@ -89,6 +89,7 @@ fun AppRoot(controller: MediaController?, resumed: Int = 0) {
     val pop: () -> Unit = { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     val player = rememberPlayerSnapshot(controller)
     val connecting = rememberDelayed(controller == null)
+    val buffering = rememberDelayed(player.isBuffering)
 
     LaunchedEffect(resumed) {
         if (resumed > 0 && stack.last() != Screen.NowPlaying) push(Screen.NowPlaying)
@@ -104,29 +105,29 @@ fun AppRoot(controller: MediaController?, resumed: Int = 0) {
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        // Generous padding keeps everything inside the TV's overscan-safe area.
-        Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 27.dp)) {
-            Box(Modifier.weight(1f)) {
-                when (val s = stack.last()) {
-                    Screen.Home -> HomeScreen(
-                        controller,
-                        onOpen = { push(Screen.Browse(it)) },
-                        onEdit = { push(Screen.Edit(it)) },
-                        onPlaying = { push(Screen.NowPlaying) },
-                    )
-                    is Screen.Edit -> EditSourceScreen(s.source, onDone = pop)
-                    is Screen.Browse -> BrowseScreen(s.source, controller, onPlaying = { push(Screen.NowPlaying) })
-                    Screen.NowPlaying -> NowPlayingScreen(player, controller)
+        Box(Modifier.fillMaxSize()) {
+            // Generous padding keeps everything inside the TV's overscan-safe area.
+            Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 27.dp)) {
+                Box(Modifier.weight(1f)) {
+                    when (val s = stack.last()) {
+                        Screen.Home -> HomeScreen(
+                            controller,
+                            onOpen = { push(Screen.Browse(it)) },
+                            onEdit = { push(Screen.Edit(it)) },
+                            onPlaying = { push(Screen.NowPlaying) },
+                        )
+                        is Screen.Edit -> EditSourceScreen(s.source, onDone = pop)
+                        is Screen.Browse -> BrowseScreen(s.source, controller, onPlaying = { push(Screen.NowPlaying) })
+                        Screen.NowPlaying -> NowPlayingScreen(player, controller)
+                    }
+                }
+                if (player.hasMedia && stack.last() != Screen.NowPlaying) {
+                    Spacer(Modifier.height(12.dp))
+                    MiniPlayer(player, controller, onOpen = { push(Screen.NowPlaying) })
                 }
             }
-            if (player.hasMedia && stack.last() != Screen.NowPlaying) {
-                Spacer(Modifier.height(12.dp))
-                MiniPlayer(player, controller, onOpen = { push(Screen.NowPlaying) })
-            } else if (connecting) {
-                // The player service is still starting up and restoring the saved queue.
-                Spacer(Modifier.height(12.dp))
-                WorkingMessage()
-            }
+            // Shown while the player service starts up and restores the saved queue, or a track is buffering.
+            if (connecting || buffering) WorkingOverlay()
         }
     }
 }

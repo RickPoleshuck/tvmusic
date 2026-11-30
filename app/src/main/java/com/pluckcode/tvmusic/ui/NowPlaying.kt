@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -198,7 +197,6 @@ fun NowPlayingScreen(s: PlayerSnapshot, player: Player?) {
                     Text(s.subtitle, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (s.queue.isNotEmpty()) Text(stringResource(R.string.track_of, s.index + 1, s.queue.size), style = MaterialTheme.typography.bodyMedium)
                     s.error?.let { Text(it, color = MaterialTheme.colorScheme.error, maxLines = 3) }
-                    if (rememberDelayed(s.isBuffering)) WorkingMessage(Modifier.padding(top = 8.dp))
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -265,8 +263,7 @@ fun MiniPlayer(s: PlayerSnapshot, player: Player?, onOpen: () -> Unit) {
             Artwork(s.artwork, 48)
             Column(Modifier.weight(1f)) {
                 Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (rememberDelayed(s.isBuffering)) WorkingMessage(small = true)
-                else Text(
+                Text(
                     listOf(s.subtitle, "${formatTime(s.position)} / ${formatTime(s.duration)}").filter { it.isNotBlank() }.joinToString("  ·  "),
                     style = MaterialTheme.typography.bodySmall, maxLines = 1,
                 )
