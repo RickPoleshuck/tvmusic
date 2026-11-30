@@ -2,7 +2,9 @@ package com.pluckcode.tvmusic.ui
 
 import com.pluckcode.tvmusic.R
 import androidx.compose.ui.res.stringResource
+import android.content.Context
 import android.graphics.BitmapFactory
+import android.text.format.DateFormat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +51,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.C
@@ -56,6 +60,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.delay
 
 data class PlayerSnapshot(
@@ -157,11 +162,15 @@ private fun Artwork(data: ByteArray?, size: Int) {
     }
 }
 
-private val clockFormat = DateTimeFormatter.ofPattern("HH:mm")
+/** Hours and minutes laid out for [locale], in 12- or 24-hour time as set on the TV. */
+private fun clockFormat(context: Context, locale: Locale): DateTimeFormatter =
+    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "Hm" else "hm"), locale)
 
-/** Current time as HH:mm, ticking over on each minute boundary. */
+/** Current time in the TV's format, ticking over on each minute boundary. */
 @Composable
 private fun Clock(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
     var now by remember { mutableStateOf(LocalTime.now()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -169,7 +178,9 @@ private fun Clock(modifier: Modifier = Modifier) {
             delay(60_000 - System.currentTimeMillis() % 60_000)
         }
     }
-    Text(now.format(clockFormat), modifier, style = MaterialTheme.typography.titleLarge)
+    // Rebuilt each minute so a change to the TV's 12/24-hour setting shows up without a restart.
+    val format = remember(locale, now) { clockFormat(context, locale) }
+    Text(now.format(format), modifier, style = MaterialTheme.typography.titleLarge)
 }
 
 @Composable
