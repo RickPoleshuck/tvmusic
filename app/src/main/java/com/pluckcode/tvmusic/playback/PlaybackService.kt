@@ -1,8 +1,6 @@
 package com.pluckcode.tvmusic.playback
 
 import android.content.Intent
-import android.os.Handler
-import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -22,7 +20,6 @@ import com.google.common.util.concurrent.ListenableFuture
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private var prefetcher: Prefetcher? = null
-    private val handler = Handler(Looper.getMainLooper())
 
     @OptIn(UnstableApi::class)
     override fun onCreate() {
@@ -39,20 +36,8 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
-        // A paused player still tells the TV a track is loaded, and some TVs then show a stuck "now playing"
-        // card instead of their screensaver. After a while paused, stop it fully: the queue and position are
-        // kept, and play buttons (on screen and on the remote) prepare an idle player again.
-        val stopWhenIdle = Runnable { if (!player.playWhenReady) player.stop() }
         player.addListener(object : Player.Listener {
             private var failuresInARow = 0
-
-            override fun onEvents(player: Player, events: Player.Events) {
-                if (!events.containsAny(Player.EVENT_PLAY_WHEN_READY_CHANGED, Player.EVENT_PLAYBACK_STATE_CHANGED)) return
-                handler.removeCallbacks(stopWhenIdle)
-                val paused = !player.playWhenReady &&
-                    (player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_BUFFERING)
-                if (paused) handler.postDelayed(stopWhenIdle, STOP_WHEN_PAUSED_MS)
-            }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 mediaItem?.mediaId?.takeIf { it.isNotEmpty() }?.let(PlayHistory::recordPlayed)
@@ -98,7 +83,6 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
-        handler.removeCallbacksAndMessages(null)
         prefetcher?.release()
         prefetcher = null
         session?.run {
@@ -111,6 +95,5 @@ class PlaybackService : MediaSessionService() {
 
     private companion object {
         const val MAX_FAILURES_IN_A_ROW = 10
-        const val STOP_WHEN_PAUSED_MS = 30_000L
     }
 }
