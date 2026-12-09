@@ -22,15 +22,9 @@
     <string name="add_smb">Add SMB share</string>
     <string name="add_folder">Add local folder</string>
     <string name="edit_source">Edit %1$s</string>
-    <string name="about">About</string>
-    <string name="website">Visit pluckcode.com</string>
+    <string name="website">Author</string>
 
-    <!-- About -->
-    <string name="about_title">About TV Music</string>
-    <string name="version">Version %1$s</string>
-    <string name="copyright">© 2026 PluckCode LLC. Licensed under the Apache License 2.0.</string>
-    <string name="about_feedback">Questions or feedback? Scan the code with your phone to email %1$s.</string>
-    <string name="qr_email_desc">QR code to email %1$s</string>
+    <!-- Author -->
     <string name="website_scan">Scan the code with your phone to visit %1$s.</string>
     <string name="qr_website_desc">QR code for %1$s</string>
 

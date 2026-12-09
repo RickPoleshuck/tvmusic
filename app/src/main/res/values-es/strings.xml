@@ -22,15 +22,9 @@
     <string name="add_smb">Agregar recurso SMB</string>
     <string name="add_folder">Agregar carpeta local</string>
     <string name="edit_source">Editar %1$s</string>
-    <string name="about">Acerca de</string>
-    <string name="website">Visitar pluckcode.com</string>
+    <string name="website">Autor</string>
 
-    <!-- About -->
-    <string name="about_title">Acerca de TV Music</string>
-    <string name="version">Versión %1$s</string>
-    <string name="copyright">© 2026 PluckCode LLC. Con licencia Apache 2.0.</string>
-    <string name="about_feedback">¿Preguntas o comentarios? Escanea el código con tu teléfono para escribir a %1$s.</string>
-    <string name="qr_email_desc">Código QR para escribir a %1$s</string>
+    <!-- Author -->
     <string name="website_scan">Escanea el código con tu teléfono para visitar %1$s.</string>
     <string name="qr_website_desc">Código QR de %1$s</string>
 
