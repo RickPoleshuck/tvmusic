@@ -1,6 +1,7 @@
 package com.pluckcode.tvmusic.ui
 
 import com.pluckcode.tvmusic.R
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
 private const val CONTACT_EMAIL = "info@pluckcode.com"
+private const val WEBSITE = "https://pluckcode.com"
 
 @Composable
 fun AboutDialog(onDismiss: () -> Unit) {
@@ -43,6 +45,31 @@ fun AboutDialog(onDismiss: () -> Unit) {
                     Text(stringResource(R.string.about_feedback, CONTACT_EMAIL))
                 }
                 Image(qr, stringResource(R.string.qr_email_desc, CONTACT_EMAIL), Modifier.size(220.dp))
+            }
+        },
+    )
+}
+
+/** A QR code for the PluckCode website, to open on a phone (the TV has no browser to hand). */
+@Composable
+fun WebsiteDialog(onDismiss: () -> Unit) {
+    val qr = remember { qrBitmap(WEBSITE).asImageBitmap() }
+    val site = WEBSITE.removePrefix("https://")
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        modifier = Modifier.width(720.dp),
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.done)) } },
+        title = {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.pluckcode_logo), null, Modifier.size(48.dp))
+                Text("PluckCode")
+            }
+        },
+        text = {
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.website_scan, site), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Image(qr, stringResource(R.string.qr_website_desc, site), Modifier.size(220.dp))
             }
         },
     )

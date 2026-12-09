@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The PluckCode logo, converted from pluckcode.com's static/icon.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#1f6feb"
+        android:pathData="M29.4,57.6C21,48.5 6,33.5 6,20C6,9 18,4 32,4C46,4 58,9 58,20C58,33.5 43,48.5 34.6,57.6Q32,60.4 29.4,57.6Z" />
+    <path
+        android:strokeColor="#ffffff"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M23,17L16,25L23,33M41,17L48,25L41,33M35,14L29,36" />
+</vector>
