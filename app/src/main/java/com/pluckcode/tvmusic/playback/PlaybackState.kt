@@ -45,6 +45,19 @@ object PlaybackState {
     private const val SAVE_EVERY_MS = 10_000L
 
     private val writer = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+
+    // Main thread only. Null once the saved queue has been loaded into the player.
+    private var waitingForRestore: MutableList<(Boolean) -> Unit>? = mutableListOf()
+    private var restoredQueue = false
+
+    /**
+     * Runs [action] on the main thread once the saved session is in the player (now, if it already is), passing
+     * whether a saved queue was put in. A controller hears of that queue a moment later.
+     */
+    fun whenRestored(action: (restoredQueue: Boolean) -> Unit) {
+        waitingForRestore?.add(action) ?: action(restoredQueue)
+    }
 
     /** Remembers whether music was playing when the app went off screen, so it can resume on return. */
     fun setResumeOnReturn(ctx: Context, resume: Boolean) =
@@ -56,13 +69,29 @@ object PlaybackState {
         return p.getBoolean("resume", false).also { if (it) p.edit { putBoolean("resume", false) } }
     }
 
-    /** Loads the saved session into [player] (idle; prepare before playing) and keeps it saved as it changes. Main thread. */
+    /**
+     * Loads the saved session into [player] (idle; prepare before playing) and keeps it saved as it changes. Main thread.
+     * The queue can hold thousands of tracks, so it is read in the background: parsing it on the main thread froze the
+     * screen (spinner included) on a cold start, e.g. after the TV reboots.
+     */
     @OptIn(UnstableApi::class)
     fun attach(ctx: Context, player: ExoPlayer) {
         val app = ctx.applicationContext
-        restore(app, player)
+        waitingForRestore = waitingForRestore ?: mutableListOf()
+        restoredQueue = false
+        writer.execute {
+            val saved = runCatching { load(app) }.getOrNull()
+            main.post {
+                // Something may have been queued meanwhile; don't overwrite it.
+                if (saved != null && player.mediaItemCount == 0) {
+                    apply(saved, player)
+                    restoredQueue = true
+                }
+                waitingForRestore?.let { waiting -> waitingForRestore = null; waiting.forEach { it(restoredQueue) } }
+            }
+        }
 
-        val handler = Handler(Looper.getMainLooper())
+        val handler = main
         val savePosition = object : Runnable {
             override fun run() {
                 handler.removeCallbacks(this)
@@ -133,27 +162,45 @@ object PlaybackState {
         }
     }
 
-    @OptIn(UnstableApi::class)
-    private fun restore(ctx: Context, player: ExoPlayer) {
-        val json = runCatching { JSONObject(queueFile(ctx).readText()) }.getOrNull() ?: return
-        val arr = json.optJSONArray("items") ?: return
+    private class Saved(
+        val items: List<MediaItem>,
+        val index: Int,
+        val position: Long,
+        val shuffleOrder: IntArray?,
+        val shuffle: Boolean,
+        val repeat: Int,
+    )
+
+    /** Reads the saved session from disk. Background thread. */
+    private fun load(ctx: Context): Saved? {
+        val json = runCatching { JSONObject(queueFile(ctx).readText()) }.getOrNull() ?: return null
+        val arr = json.optJSONArray("items") ?: return null
         val items = (0 until arr.length()).mapNotNull { i ->
             val o = arr.optJSONObject(i) ?: return@mapNotNull null
             val uri = o.optString("uri").takeIf { it.isNotEmpty() } ?: return@mapNotNull null
             trackItem(Uri.parse(uri), o.optString("title"), o.optString("folder"))
         }
-        if (items.isEmpty()) return
+        if (items.isEmpty()) return null
 
         val p = prefs(ctx)
-        val index = p.getInt("index", 0).coerceIn(0, items.lastIndex)
-        player.setMediaItems(items, index, p.getLong("position", 0L))
-
         val order = json.optJSONArray("shuffleOrder")?.let { a -> IntArray(a.length()) { a.optInt(it, -1) } }
-        if (order != null && order.sorted() == items.indices.toList()) {
-            player.setShuffleOrder(ShuffleOrder.DefaultShuffleOrder(order, System.nanoTime()))
-        }
-        player.shuffleModeEnabled = p.getBoolean("shuffle", false)
-        player.repeatMode = p.getInt("repeat", Player.REPEAT_MODE_OFF)
+        return Saved(
+            items = items,
+            index = p.getInt("index", 0).coerceIn(0, items.lastIndex),
+            position = p.getLong("position", 0L),
+            shuffleOrder = order?.takeIf { it.sorted() == items.indices.toList() },
+            shuffle = p.getBoolean("shuffle", false),
+            repeat = p.getInt("repeat", Player.REPEAT_MODE_OFF),
+        )
+    }
+
+    /** Puts a loaded session into [player]. Main thread. */
+    @OptIn(UnstableApi::class)
+    private fun apply(saved: Saved, player: ExoPlayer) {
+        player.setMediaItems(saved.items, saved.index, saved.position)
+        saved.shuffleOrder?.let { player.setShuffleOrder(ShuffleOrder.DefaultShuffleOrder(it, System.nanoTime())) }
+        player.shuffleModeEnabled = saved.shuffle
+        player.repeatMode = saved.repeat
         // Not prepared here: loading now could fail (server offline) and the service's skip-on-error would
         // wander through the queue before anyone pressed play. Play buttons prepare an idle player.
     }
