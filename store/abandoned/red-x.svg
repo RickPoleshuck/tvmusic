@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Icon for the abandoned free listing com.pluckcode.tvmusic, so it stands out in Play Console. -->
+  <rect width="512" height="512" fill="#ffffff"/>
+  <g stroke="#d32f2f" stroke-width="72" stroke-linecap="round">
+    <line x1="120" y1="120" x2="392" y2="392"/>
+    <line x1="392" y1="120" x2="120" y2="392"/>
+  </g>
+</svg>
