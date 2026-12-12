@@ -1,5 +1,9 @@
 # Google Play listing assets
 
+The app is published as **com.pluckcode.tvmusicplayer**, a paid app ($0.99, US only for now).
+An earlier free listing, com.pluckcode.tvmusic, was published to internal testing only and is
+abandoned: Play never lets a free app become paid. Don't release to any track before pricing is set.
+
 | Play Console field | File | Spec |
 |---|---|---|
 | App icon | `icon-512.png` | 512×512 PNG |

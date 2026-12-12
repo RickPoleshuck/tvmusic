@@ -14,7 +14,9 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.pluckcode.tvmusic"
+        // Play ID of the paid listing. com.pluckcode.tvmusic is taken by an earlier free listing
+        // (a free app can never become paid), so it must not be reused here.
+        applicationId = "com.pluckcode.tvmusicplayer"
         minSdk = 26
         targetSdk = 36
         versionCode = 20
