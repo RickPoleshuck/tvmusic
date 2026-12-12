@@ -6,7 +6,7 @@
 | Feature graphic | `feature-graphic.png` | 1024×500 PNG, no transparency |
 | Android TV banner | `tv-banner.png` | 1280×720 PNG, no transparency |
 | Android TV screenshots | `screenshots/*.png` | 1920×1080 PNG, in listing order |
-| Privacy policy URL | `../docs/privacy-policy.md` | Served by GitHub Pages (see below) |
+| Privacy policy URL | `https://pluckcode.com/tvmusic/privacy` | See below |
 
 `src/` holds the SVG sources for the graphics. Re-render with ImageMagick, e.g.
 `convert -background "#1B5E20" src/tv-banner.svg -alpha remove -alpha off tv-banner.png`.
@@ -15,8 +15,9 @@ Screenshots were taken on a clean 1080p Android TV emulator with fictional artis
 
 ## Privacy policy hosting
 
-Enable GitHub Pages for this repo (Settings → Pages → Deploy from branch → `main`, folder `/docs`).
-The policy is then at `https://rickpoleshuck.github.io/tvmusic/privacy-policy`.
+The policy is a hidden page on the PluckCode website (repo `../pluckcode`, template
+`templates/tvmusic_privacy.html`): `https://pluckcode.com/tvmusic/privacy`. It isn't in the site's
+navigation and is marked noindex. Edit it there; pushing to that repo's `main` deploys it.
 
 ## Data safety form
 
