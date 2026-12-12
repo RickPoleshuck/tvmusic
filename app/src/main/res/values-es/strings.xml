@@ -23,6 +23,7 @@
     <string name="add_folder">Agregar carpeta local</string>
     <string name="edit_source">Editar %1$s</string>
     <string name="website">Autor</string>
+    <string name="privacy_policy">Política de privacidad</string>
 
     <!-- Author -->
     <string name="website_scan">Escanea el código con tu teléfono para visitar %1$s.</string>

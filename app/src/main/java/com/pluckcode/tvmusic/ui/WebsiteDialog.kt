@@ -20,13 +20,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
-private const val WEBSITE = "https://pluckcode.com"
+const val WEBSITE = "https://pluckcode.com"
+const val PRIVACY_POLICY = "https://pluckcode.com/tvmusic/privacy"
 
-/** A QR code for the PluckCode website, to open on a phone (the TV has no browser to hand). */
+/** A QR code for a PluckCode web page, to open on a phone (the TV has no browser to hand). */
 @Composable
-fun WebsiteDialog(onDismiss: () -> Unit) {
-    val qr = remember { qrBitmap(WEBSITE).asImageBitmap() }
-    val site = WEBSITE.removePrefix("https://")
+fun WebsiteDialog(onDismiss: () -> Unit, url: String = WEBSITE, title: String = "PluckCode") {
+    val qr = remember(url) { qrBitmap(url).asImageBitmap() }
+    val site = url.removePrefix("https://")
     AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -35,7 +36,7 @@ fun WebsiteDialog(onDismiss: () -> Unit) {
         title = {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(painterResource(R.drawable.pluckcode_logo), null, Modifier.size(48.dp))
-                Text("PluckCode")
+                Text(title)
             }
         },
         text = {
