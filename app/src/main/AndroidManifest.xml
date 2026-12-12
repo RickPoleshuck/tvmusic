@@ -23,7 +23,8 @@
         </intent>
     </queries>
 
-    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <!-- TV only: Google Play offers the app just to Android TV / Google TV devices. -->
+    <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application
