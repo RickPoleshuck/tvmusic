@@ -27,6 +27,9 @@
     <string name="edit_source">Edit %1$s</string>
     <string name="about">About</string>
     <string name="app_version">%1$s version %2$s</string>
+    <!-- The policy lives only on pluckcode.com, one page per language. -->
+    <string name="privacy_policy_title">TV Music Privacy Policy</string>
+    <string name="privacy_policy_url">https://pluckcode.com/tvmusic/privacy</string>
     <string name="privacy_policy">Privacy policy</string>
 
     <!-- Author -->
@@ -128,5 +131,4 @@
     <string name="not_disk_share">\'%1$s\' is not a disk share</string>
     <string name="folder_inaccessible">Folder is no longer accessible. Edit the source and choose it again.</string>
     <string name="source_gone">Music source no longer exists</string>
-    <string name="privacy_policy_title">TV Music Privacy Policy</string>
 </resources>

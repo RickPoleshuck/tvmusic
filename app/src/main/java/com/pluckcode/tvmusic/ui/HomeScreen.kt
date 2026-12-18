@@ -163,5 +163,5 @@ private fun ConfigMenu(saved: List<Source>, onEdit: (Source) -> Unit) {
         }
     }
     if (showWebsite) WebsiteDialog(onDismiss = { showWebsite = false }, showVersion = true)
-    if (showPrivacy) PrivacyDialog(onDismiss = { showPrivacy = false })
+    if (showPrivacy) WebsiteDialog(onDismiss = { showPrivacy = false }, url = stringResource(R.string.privacy_policy_url), title = stringResource(R.string.privacy_policy_title), appIcon = true)
 }

@@ -6,7 +6,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
@@ -17,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
@@ -26,10 +30,11 @@ const val WEBSITE = "https://pluckcode.com"
 
 /**
  * A QR code for a PluckCode web page, to open on a phone (the TV has no browser to hand).
- * With [showVersion], also names the app and its version (the About box).
+ * With [showVersion], also names the app and its version (the About box). With [appIcon], the title
+ * shows TV Music's icon instead of the PluckCode logo.
  */
 @Composable
-fun WebsiteDialog(onDismiss: () -> Unit, url: String = WEBSITE, title: String = "PluckCode", showVersion: Boolean = false) {
+fun WebsiteDialog(onDismiss: () -> Unit, url: String = WEBSITE, title: String = "PluckCode", showVersion: Boolean = false, appIcon: Boolean = false) {
     val ctx = LocalContext.current
     val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull().orEmpty() }
     val qr = remember(url) { qrBitmap(url).asImageBitmap() }
@@ -41,7 +46,7 @@ fun WebsiteDialog(onDismiss: () -> Unit, url: String = WEBSITE, title: String = 
         confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.done)) } },
         title = {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.pluckcode_logo), null, Modifier.size(48.dp))
+                if (appIcon) AppIcon(48) else Image(painterResource(R.drawable.pluckcode_logo), null, Modifier.size(48.dp))
                 Text(title)
             }
         },
@@ -55,4 +60,16 @@ fun WebsiteDialog(onDismiss: () -> Unit, url: String = WEBSITE, title: String = 
             }
         },
     )
+}
+
+/**
+ * TV Music's launcher icon. It's an adaptive icon, which Compose can't draw directly, so this stacks its
+ * two layers. Each layer is 108 units with the visible icon in the middle 72, hence the 1.5x size, clipped.
+ */
+@Composable
+private fun AppIcon(sizeDp: Int) {
+    Box(Modifier.size(sizeDp.dp).clip(RoundedCornerShape((sizeDp / 4).dp)), contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.ic_launcher_background), null, Modifier.requiredSize((sizeDp * 1.5f).dp))
+        Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize((sizeDp * 1.5f).dp))
+    }
 }
