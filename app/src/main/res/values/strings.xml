@@ -27,6 +27,7 @@
     <string name="edit_source">Edit %1$s</string>
     <string name="about">About</string>
     <string name="app_version">%1$s version %2$s</string>
+    <string name="copyright">© 2026 PluckCode LLC</string>
     <!-- The policy lives only on pluckcode.com, one page per language. -->
     <string name="privacy_policy_title">TV Music Privacy Policy</string>
     <string name="privacy_policy_url">https://pluckcode.com/tvmusic/privacy</string>

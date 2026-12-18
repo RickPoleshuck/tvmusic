@@ -30,7 +30,7 @@ const val WEBSITE = "https://pluckcode.com"
 
 /**
  * A QR code for a PluckCode web page, to open on a phone (the TV has no browser to hand).
- * With [showVersion], also names the app and its version (the About box). With [appIcon], the title
+ * With [showVersion], also names the app, its version and the copyright (the About box). With [appIcon], the title
  * shows TV Music's icon instead of the PluckCode logo.
  */
 @Composable
@@ -53,7 +53,10 @@ fun WebsiteDialog(onDismiss: () -> Unit, url: String = WEBSITE, title: String = 
         text = {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (showVersion) Text(stringResource(R.string.app_version, stringResource(R.string.app_name), version), style = MaterialTheme.typography.headlineSmall)
+                    if (showVersion) {
+                        Text(stringResource(R.string.app_version, stringResource(R.string.app_name), version), style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(R.string.copyright), style = MaterialTheme.typography.titleMedium)
+                    }
                     Text(stringResource(R.string.website_scan, site), style = MaterialTheme.typography.titleMedium)
                 }
                 Image(qr, stringResource(R.string.qr_website_desc, site), Modifier.size(220.dp))
