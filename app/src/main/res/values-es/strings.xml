@@ -7,6 +7,9 @@
     <string name="cancel">Cancelar</string>
     <string name="save">Guardar</string>
     <string name="delete">Eliminar</string>
+    <string name="delete_source_title">¿Eliminar fuente?</string>
+    <string name="delete_source_message">¿Seguro que quieres eliminar «%1$s»? No se puede deshacer.</string>
+    <string name="this_source">esta fuente</string>
     <string name="retry">Reintentar</string>
     <string name="refresh">Actualizar</string>
     <string name="loading">Cargando…</string>
@@ -45,6 +48,7 @@
     <string name="player_not_ready">el reproductor no está listo</string>
 
     <!-- Now playing -->
+    <string name="now_playing">Reproduciendo</string>
     <string name="nothing_playing">No se está reproduciendo nada</string>
     <string name="track_of">Pista %1$d de %2$d</string>
     <string name="up_next">A continuación</string>

@@ -255,24 +255,3 @@ fun NowPlayingScreen(s: PlayerSnapshot, player: Player?) {
         }
     }
 }
-
-@Composable
-fun MiniPlayer(s: PlayerSnapshot, player: Player?, onOpen: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        TvCard(onOpen, Modifier.weight(1f)) {
-            Artwork(s.artwork, 48)
-            Column(Modifier.weight(1f)) {
-                Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    listOf(s.subtitle, "${formatTime(s.position)} / ${formatTime(s.duration)}").filter { it.isNotBlank() }.joinToString("  ·  "),
-                    style = MaterialTheme.typography.bodySmall, maxLines = 1,
-                )
-            }
-        }
-        TvIconButton(Icons.Filled.SkipPrevious, stringResource(R.string.previous), { player?.seekToPrevious() })
-        TvIconButton(if (s.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (s.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play), {
-            player?.let { if (it.isPlaying) it.pause() else { if (it.playbackState == Player.STATE_IDLE) it.prepare(); it.play() } }
-        })
-        TvIconButton(Icons.Filled.SkipNext, stringResource(R.string.next), { player?.seekToNext() })
-    }
-}

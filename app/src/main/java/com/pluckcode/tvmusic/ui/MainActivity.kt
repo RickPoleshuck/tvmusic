@@ -7,9 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -141,6 +139,7 @@ fun AppRoot(controller: MediaController?, resumed: Int = 0, restoring: Boolean =
                     when (val s = stack.last()) {
                         Screen.Home -> HomeScreen(
                             controller,
+                            hasMedia = player.hasMedia,
                             onOpen = { push(Screen.Browse(it)) },
                             onEdit = { push(Screen.Edit(it)) },
                             onPlaying = { push(Screen.NowPlaying) },
@@ -149,10 +148,6 @@ fun AppRoot(controller: MediaController?, resumed: Int = 0, restoring: Boolean =
                         is Screen.Browse -> BrowseScreen(s.source, controller, onPlaying = { push(Screen.NowPlaying) })
                         Screen.NowPlaying -> NowPlayingScreen(player, controller)
                     }
-                }
-                if (player.hasMedia && stack.last() != Screen.NowPlaying) {
-                    Spacer(Modifier.height(12.dp))
-                    MiniPlayer(player, controller, onOpen = { push(Screen.NowPlaying) })
                 }
             }
             // Shown while the player service starts up and restores the saved queue, or a track is buffering.

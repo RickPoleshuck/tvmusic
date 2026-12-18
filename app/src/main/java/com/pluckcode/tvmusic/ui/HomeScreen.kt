@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Refresh
@@ -63,7 +64,7 @@ fun SourceType.icon() = when (this) {
 }
 
 @Composable
-fun HomeScreen(player: Player?, onOpen: (Source) -> Unit, onEdit: (Source) -> Unit, onPlaying: () -> Unit) {
+fun HomeScreen(player: Player?, hasMedia: Boolean, onOpen: (Source) -> Unit, onEdit: (Source) -> Unit, onPlaying: () -> Unit) {
     val ctx = LocalContext.current
     val saved by SourceStore.sources.collectAsState()
     val lastUsed by SourceStore.lastUsed.collectAsState()
@@ -76,6 +77,11 @@ fun HomeScreen(player: Player?, onOpen: (Source) -> Unit, onEdit: (Source) -> Un
         // Drawn above the list so the menu button's focus label isn't hidden behind the first card.
         Row(Modifier.fillMaxWidth().zIndex(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
+            // The way back to Now Playing after leaving it; only while something is loaded.
+            if (hasMedia) {
+                TvIconButton(Icons.Filled.MusicNote, stringResource(R.string.now_playing), onPlaying, label = stringResource(R.string.now_playing))
+                Spacer(Modifier.width(12.dp))
+            }
             ShuffleAllButton(stringResource(R.string.shuffle_all_music), player, onPlaying) { onFound ->
                 // Walk every source in turn; one that is offline or unreadable is skipped rather than failing the rest.
                 val items = mutableListOf<MediaItem>()

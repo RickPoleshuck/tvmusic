@@ -75,6 +75,7 @@ fun EditSourceScreen(initial: Source, onDone: () -> Unit) {
     var status by remember { mutableStateOf<String?>(null) }
     var showPublicKey by remember { mutableStateOf(false) }
     var showFolderFallback by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val isNew = SourceStore.get(initial.id) == null
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
@@ -225,9 +226,7 @@ fun EditSourceScreen(initial: Source, onDone: () -> Unit) {
                 }, icon = Icons.Filled.NetworkCheck)
             }
             TvButton(stringResource(R.string.cancel), onDone)
-            if (!isNew) TvButton(stringResource(R.string.delete), {
-                SourceStore.remove(d.id); Connections.invalidate(d.id); TrackCache.clear(d.id); onDone()
-            }, icon = Icons.Filled.Delete)
+            if (!isNew) TvButton(stringResource(R.string.delete), { confirmDelete = true }, icon = Icons.Filled.Delete)
         }
     }
 
@@ -238,6 +237,27 @@ fun EditSourceScreen(initial: Source, onDone: () -> Unit) {
         },
         onDismiss = { showFolderFallback = false },
     )
+
+    if (confirmDelete) {
+        // Start on Cancel so a double press of OK on the remote can't delete the source by accident.
+        val cancelFocus = remember { FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { cancelFocus.requestFocus() } }
+        val name = initial.name.ifBlank { stringResource(R.string.this_source) }
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_source_title)) },
+            text = { Text(stringResource(R.string.delete_source_message, name)) },
+            confirmButton = {
+                TextButton({
+                    confirmDelete = false
+                    SourceStore.remove(d.id); Connections.invalidate(d.id); TrackCache.clear(d.id); onDone()
+                }) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = {
+                TextButton({ confirmDelete = false }, Modifier.focusRequester(cancelFocus)) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
 
     if (showPublicKey && d.publicKey.isNotBlank()) {
         val qr = remember(d.publicKey) { qrBitmap(d.publicKey.trim()).asImageBitmap() }
