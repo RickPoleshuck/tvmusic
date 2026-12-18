@@ -5,6 +5,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,16 +17,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
 const val WEBSITE = "https://pluckcode.com"
-const val PRIVACY_POLICY = "https://pluckcode.com/tvmusic/privacy"
 
-/** A QR code for a PluckCode web page, to open on a phone (the TV has no browser to hand). */
+/**
+ * A QR code for a PluckCode web page, to open on a phone (the TV has no browser to hand).
+ * With [showVersion], also names the app and its version (the About box).
+ */
 @Composable
-fun WebsiteDialog(onDismiss: () -> Unit, url: String = WEBSITE, title: String = "PluckCode") {
+fun WebsiteDialog(onDismiss: () -> Unit, url: String = WEBSITE, title: String = "PluckCode", showVersion: Boolean = false) {
+    val ctx = LocalContext.current
+    val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull().orEmpty() }
     val qr = remember(url) { qrBitmap(url).asImageBitmap() }
     val site = url.removePrefix("https://")
     AlertDialog(
@@ -41,7 +47,10 @@ fun WebsiteDialog(onDismiss: () -> Unit, url: String = WEBSITE, title: String = 
         },
         text = {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.website_scan, site), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (showVersion) Text(stringResource(R.string.app_version, stringResource(R.string.app_name), version), style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.website_scan, site), style = MaterialTheme.typography.titleMedium)
+                }
                 Image(qr, stringResource(R.string.qr_website_desc, site), Modifier.size(220.dp))
             }
         },

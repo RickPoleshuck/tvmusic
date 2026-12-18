@@ -25,7 +25,8 @@
     <string name="add_smb">Agregar recurso SMB</string>
     <string name="add_folder">Agregar carpeta local</string>
     <string name="edit_source">Editar %1$s</string>
-    <string name="website">Autor</string>
+    <string name="about">Acerca de</string>
+    <string name="app_version">%1$s versión %2$s</string>
     <string name="privacy_policy">Política de privacidad</string>
 
     <!-- Author -->
@@ -127,4 +128,5 @@
     <string name="not_disk_share">\'%1$s\' no es un recurso de disco</string>
     <string name="folder_inaccessible">La carpeta ya no está accesible. Edita la fuente y vuelve a elegirla.</string>
     <string name="source_gone">La fuente de música ya no existe</string>
+    <string name="privacy_policy_title">Política de privacidad de TV Music</string>
 </resources>

@@ -19,12 +19,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PrivacyTip
-import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.DropdownMenu
@@ -157,11 +157,11 @@ private fun ConfigMenu(saved: List<Source>, onEdit: (Source) -> Unit) {
                     }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                TvButton(stringResource(R.string.website), { open = false; showWebsite = true }, Modifier.fillMaxWidth(), icon = Icons.Filled.QrCode)
+                TvButton(stringResource(R.string.about), { open = false; showWebsite = true }, Modifier.fillMaxWidth(), icon = Icons.Filled.Info)
                 TvButton(stringResource(R.string.privacy_policy), { open = false; showPrivacy = true }, Modifier.fillMaxWidth(), icon = Icons.Filled.PrivacyTip)
             }
         }
     }
-    if (showWebsite) WebsiteDialog(onDismiss = { showWebsite = false })
-    if (showPrivacy) WebsiteDialog(onDismiss = { showPrivacy = false }, url = PRIVACY_POLICY, title = stringResource(R.string.privacy_policy))
+    if (showWebsite) WebsiteDialog(onDismiss = { showWebsite = false }, showVersion = true)
+    if (showPrivacy) PrivacyDialog(onDismiss = { showPrivacy = false })
 }
