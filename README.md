@@ -9,6 +9,8 @@ An Android TV / Google TV app (Chromecast with Google TV, Google TV sets, Androi
 Playback runs in a media session service, so the remote's play/pause/next keys work, and seeking works on every source (SFTP/SMB files are streamed with random access, not downloaded).
 Music pauses when you leave the app.
 
+**Get it on Google Play:** [TV Music](https://play.google.com/store/apps/details?id=com.pluckcode.tvmusicplayer) (Android TV devices only)
+
 ## SSH keys on a TV
 
 In the SFTP source editor choose **Login with: Public/private key**, then either:
